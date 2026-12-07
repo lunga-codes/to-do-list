@@ -20,19 +20,31 @@ li { text-align: left; margin: 10px 0; background: #f0f0ff; padding: 10px; borde
 <ul id="taskList"></ul>
 </div>
 <script>
-function addTask() {
-  var input = document.getElementById("taskInput");
-  if (input.value === "") return;
+function saveTasks() {
+  var tasks = [];
+  var items = document.querySelectorAll("#taskList li");
+  items.forEach(function(li){ tasks.push(li.firstChild.textContent); });
+  localStorage.setItem("myTasks", JSON.stringify(tasks));
+}
+function createTask(text) {
   var li = document.createElement("li");
-  li.textContent = input.value;
+  li.appendChild(document.createTextNode(text));
   var btn = document.createElement("button");
   btn.textContent = "X";
   btn.className = "delete";
-  btn.onclick = function() { li.remove(); };
+  btn.onclick = function() { li.remove(); saveTasks(); };
   li.appendChild(btn);
   document.getElementById("taskList").appendChild(li);
+}
+function addTask() {
+  var input = document.getElementById("taskInput");
+  if (input.value === "") return;
+  createTask(input.value);
+  saveTasks();
   input.value = "";
 }
+var saved = JSON.parse(localStorage.getItem("myTasks") || "[]");
+saved.forEach(function(t){ createTask(t); });
 </script>
 </body>
 </html>
